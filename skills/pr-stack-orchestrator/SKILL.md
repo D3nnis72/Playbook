@@ -63,6 +63,17 @@ Pick models dynamically from `orchestrator_capabilities`:
 | **04 Review + P1/P2 Fix + Squash + Open PR** | **Cross-model:** different family from Execute (e.g., Gemini 4 Neon on `cursor` reviewing Claude, or Opus reviewing Gemini) | Best cross-family model on `cursor` |
 | **05 Async Bot/Kira & CI Fix** | Claude Sonnet (`claudeAgent`) | Claude Sonnet or Gemini 4 Neon on `cursor` |
 
+### Temporary Cursor CLI worker lane (until 2026-12-01)
+
+While the `cursor` provider inside T3 Code is slow or hangs, do not dispatch Cursor work through `delegate_task`. Start Cursor workers yourself with the Cursor CLI as background shell commands. This lane is temporary: on or after 2026-12-01, or as soon as a short `delegate_task` test on `cursor` finishes promptly, switch back to `delegate_task` and delete this section.
+
+- **Start:** one background command per worker (`run_in_background`), then `t3_background_wait` on its task id: `agent -p -f --trust --model <model> --workspace <pr-worktree> --output-format stream-json "<brief>" > <log>` (use `cursor-agent` if `agent` is not on `PATH`). Check `agent status` once per session; if it is not logged in, ask the user to run `agent login` (never handle API keys yourself).
+- **Models:** Claude Sonnet for normal execute and fix rounds, Composer for small mechanical fixes, Claude Opus for heavy core PRs. The Phase 04 review stays with a different model family (for example Codex through `delegate_task`).
+- **Brief:** the same contract as a Phase 03/05 child: plan path, `Allowed write files`, gates to run, commit on the PR branch but never push, and finish by writing the handoff file the orchestration repo defines (status, what is done, half done or untested, gate results, commit SHA). The worker sees the installed skills and the repo's `AGENTS.md`, so name the skills to load instead of pasting them.
+- **Parallel inside the lane:** tell every worker to split its own work across subagents wherever files are disjoint (for example backend, frontend and tests in parallel, or one subagent per screen), to keep its own context thin, and to integrate and run the gates itself before it reports.
+- **Visibility:** keep the log path and the `session_id` from the result in `state.json`; the user can follow the log or take a session over with `agent --resume <session_id>`. A worker that writes no log line for 30 minutes follows the restart rule below.
+- **After the worker:** read the result and the handoff file, then continue the normal loop (Phase 04 review gate, push, integration, bot review, report to the user).
+
 **Automatic Coding-Limit Rule:** On any `claudeAgent` usage-cap or rate-limit error, set `runtime.claude_provider_limited = true` with timestamp in `state.json` and immediately re-dispatch on `cursor`. Never stall waiting for manual intervention while `cursor` is available.
 
 ## PR State Machine
