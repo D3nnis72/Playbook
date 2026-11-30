@@ -84,6 +84,7 @@ Before defining tasks, map which files will be created or modified and what each
 - You reason best about code you can hold in context at once, and your edits are more reliable when files are focused. Prefer smaller, focused files over large ones that do too much.
 - Files that change together should live together. Split by responsibility, not by technical layer.
 - In existing codebases, follow established patterns. If the codebase uses large files, don't unilaterally restructure — but if a file you're modifying has grown unwieldy, including a split in the plan is reasonable.
+- Never list a copy as the file to modify: an installed skill (for example under `~/.claude/skills` or `~/.agents/skills`), a generated file, or a vendored package. The implementer edits exactly the path the plan names, and the next install, build or update overwrites the copy. Name the source file instead, and add the step that refreshes the copy. For a skill that is its source repository, then commit, push and reinstall, as playbook:writing-skills describes. If you cannot find the source, say so in the plan instead of falling back to the copy.
 
 ## Step 3: Decompose
 
