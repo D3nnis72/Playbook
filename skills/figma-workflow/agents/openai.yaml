@@ -1,0 +1,4 @@
+interface:
+  display_name: "Figma Workflow"
+  short_description: "Figma Files mit Components, Themes und Code Abgleich pflegen"
+  default_prompt: "Nutze $figma-workflow, um in Figma nach Components zuerst zu bauen, Themes sauber zu trennen und das Ergebnis mit dem Code abzugleichen."

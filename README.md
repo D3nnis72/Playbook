@@ -65,6 +65,7 @@ the opening request asked to execute after planning, or the user later says go.
 | `pr-stack-orchestrator` | Explicitly-invoked autonomous multi-PR orchestrator for large stacks (isolated worktrees, P1/P2 review gate, parallel bot-review/CI loop, coding-limit failover) |
 | `writing-skills` | Create or improve skills with a TDD-style process |
 | `excel-workflow` | Read, validate, edit, and build `.xlsx` workbooks safely across tools |
+| `figma-workflow` | Build and change Figma files components first, with themes as variable modes, Plugin API pitfalls, pixel exact checks and a token audit |
 | `update` | Commit the current work, pull, and push the current branch |
 
 ### Process Chain
