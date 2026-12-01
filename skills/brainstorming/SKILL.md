@@ -212,7 +212,7 @@ Knowledge docs own shipped truth. Specs and canvases may only hold remaining wor
 | **Dropped** | Nothing | Delete the step file; one sentence in `00_overview.md` saying why |
 | **Open** | Nothing yet | Stays |
 
-Keep the numbers of remaining steps unchanged (`02_...` stays `02_...` so links do not break). When no step is open, delete the folder or the single canvas.
+After you delete step files, renumber the remaining ones in build order without gaps (`00_overview.md`, then `01_...`, `02_...`), subfolders `NN_<step>/` included, in the same change. Search the repository for every link to an old path and update it, including the overview table, plans and handoff prompts. When a running plan or another thread still works with the old paths, tell it the new ones. When no step is open, delete the folder or the single canvas.
 
 ## After the Design
 
