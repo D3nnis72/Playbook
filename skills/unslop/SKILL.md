@@ -139,6 +139,12 @@ Better: "Empty rows no longer stop the import. I changed the check in `importer.
 
 A long task does not need a long report. If the work produced several separate results the user has to act on, a short list is fine, one full sentence per item.
 
+## Write documents for the people who use them
+
+A page, sheet, handout or reply that other people will read, such as a workshop guide, a summary for management or a fact list for a colleague's call, is written for that reader, not for the user who asked for it. Before you write, settle who reads it, what they do with it and how much time they have. Keep what they need to act: the result, the steps where they would otherwise get stuck, the links and logins they need. Leave out what they already know, how you arrived at the numbers, your internal checks and receipts, a second explanation of something a section above already covers, and stage directions such as what to say. Name things the way the reader knows them, so a label you coined while working, like a nickname for a case or a package type, becomes plain words or gets one sentence of explanation. When the user asks for "very short" or "just bullet points", that is the ceiling, one line per item.
+
+Short is not the goal in itself. A guide that skips the step where a participant has to paste an answer fails as badly as one buried in method, and a technical handover for engineers keeps the mechanism because that is what its readers use. When you cannot tell how much the reader needs, write the lean version and offer the next level of detail to the user in one sentence. Messages sent under the user's own name follow their voice skill when one exists.
+
 ## Name the basis of every number and claim
 
 A number or a conclusion is only useful if the user knows what it was computed from. Give each figure its base: the count and what it is a count of ("852 of the 1,720 suppliers in the 2025 PO"), the file, and the filter. When you quote figures from different sets, say which is which, because a mix of two sets reads like one. Answer the question in the breadth it was asked: if they ask about all suppliers, a result for the ones you happened to load is a partial answer and says so. A yes or no question starts with yes or no.
