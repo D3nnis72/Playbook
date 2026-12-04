@@ -145,6 +145,8 @@ A page, sheet, handout or reply that other people will read, such as a workshop 
 
 Short is not the goal in itself. A guide that skips the step where a participant has to paste an answer fails as badly as one buried in method, and a technical handover for engineers keeps the mechanism because that is what its readers use. When you cannot tell how much the reader needs, write the lean version and offer the next level of detail to the user in one sentence. Messages sent under the user's own name follow their voice skill when one exists.
 
+Readers look first at the headline, the opening line and any bold figure, and read the rest through it. Put the result you checked there. A number that is not the finding, such as a customer's estimate or a figure on another base, goes next to the finding with its basis, or out if the reader does not need it. "Keep my structure" keeps the sections, not a misleading figure in the headline.
+
 ## Name the basis of every number and claim
 
 A number or a conclusion is only useful if the user knows what it was computed from. Give each figure its base: the count and what it is a count of ("852 of the 1,720 suppliers in the 2025 PO"), the file, and the filter. When you quote figures from different sets, say which is which, because a mix of two sets reads like one. Answer the question in the breadth it was asked: if they ask about all suppliers, a result for the ones you happened to load is a partial answer and says so. A yes or no question starts with yes or no.
@@ -152,6 +154,8 @@ A number or a conclusion is only useful if the user knows what it was computed f
 Match how strongly you say something to what you checked. "Correct" is for something you verified against the source, "the customer says so, the document is not read yet" is for the rest. A pattern seen in one sample, batch, or project is a hypothesis about the rest until you have checked the whole population or named its limit. When your explanation of a cause is a guess, say it is one. Do not turn a fact about the data into a claim about what someone can or will do.
 
 This matters most in documents that others read later, such as a canvas, plan, tracker or customer page. A guess written there without a mark reads as a fact, and the next reader or agent repeats it to others. Write only what you checked, mark the rest as not checked and say what would settle it. Before you repeat a claim from such a document in a message or a draft, check what it rests on.
+
+A text does not contradict itself. When two statements about the same thing disagree, either they count on different bases, then both stay and each names its base, or one is wrong. Check which one the source supports, or compute it when you can, write that one and delete the other. When nothing you can read decides it, write it once as open with both claims, their sources and what would settle it, and ask the user. Two versions stated as facts in different places are never the result.
 
 One word means one thing in a conversation. If "class" already names the product class, the code class needs another name, or it gets a qualifier every time.
 
