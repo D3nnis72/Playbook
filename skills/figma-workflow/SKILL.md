@@ -117,6 +117,13 @@ Jede Seite besteht aus **einer großen Auto Layout Hülle**, und alles darin ist
 - Nur das, was wirklich frei stehen muss, hat eine Position, etwa Screens in einem Prototyp mit Verbindungen. Auch deren Zeile liegt in einer Section mit Gap.
 - Standardfüllungen von Auto Layout Frames entfernen (`fills = []`), sonst scheint Weiß durch dunkle Frames.
 
+### Visuelle Hierarchie in bestehenden Oberflächen
+
+- Vor dem Umbau am Ist-Zustand Überschriften, Textkanten, Einzüge und Abstände ablesen. Beim Vorschlag diese Ordnung als Ausgangspunkt übernehmen. Ein neuer Inhalt bekommt den Platz und den Stil seiner Ebene.
+- Gleichrangige Abschnitte haben dieselbe Kante und denselben Überschriftenstil. Ihre Titel sind auch ohne Icon oder Farbe als Überschriften erkennbar. Abschnittsinhalte beginnen an der Textkante des Abschnittstitels. Aufgeklappte Details beginnen an der Textkante ihrer Zeile. Hat die Zeile ein Icon, liegt es links von dieser Kante. Bündige Listen mit eigener Einrückung folgen der vorhandenen Listenkomponente.
+- Zusammengehörige Zeilen stehen näher beieinander. Ein Abschnittswechsel bekommt mehr Abstand oder die Trennlinie aus dem Ist. Bei Platzdruck zuerst Wiederholungen kürzen und optionale Details zugeklappt lassen. Die Zugehörigkeit muss beim Überfliegen sichtbar bleiben.
+- Ist und Vorschlag bei gleicher Breite und gleichem Zoom ansehen. Mit einer langen Beschriftung sowie ein- und ausgeklappt prüfen, ob man die Überschriften zuerst findet und Hinweis, Aktion und Detail der richtigen Zeile zuordnen kann.
+
 ## Wann etwas eine Component wird
 
 Maßgeblich ist die **Häufigkeit**, gezählt über alle Screens **und** über andere Components. Ein Logo steckt in jeder Top bar und ist deshalb ein Atom, obwohl es auf keinem Screen mehrfach steht.
