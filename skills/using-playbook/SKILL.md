@@ -205,6 +205,8 @@ Work you hand to another thread, subagent or background run stays yours until it
 
 "Done", "fixed", "updated" and "ready for the next step" are claims about a state the user will look at, so check that state before you write them. Look where the user will look, not at what you meant to do: the file or page actually shows the change, review threads are answered and resolved, the record is in the system and not only in a note. Go through the request item by item instead of through your own steps. What you could not check, name with the reason instead of rounding it up to done. A change whose result is the diff itself, such as a typo or a rename, needs no check beyond the diff.
 
+A local server you start for the user to open, such as a dev app or a test stack, is part of that state, and it has to keep running after your turn. Many agent runtimes stop what a session started when the turn or the session ends, and detach tricks like `nohup` or `screen` do not always escape that, so do not assume yours does. Keep it alive by a means the runtime supports and say when it stops, for example a background run with a time limit, or hand over the one command or script that starts it in the user's own terminal, together with the URL. When the user reports it offline, give them that command first instead of restarting it the same way again.
+
 Whether a design, plan or exploration is complete enough for the next stage (spec, build, rollout) is the user's call. Instead of announcing that everything is ready, name what is still open, such as missing states, edit or create flows, empty states or leftover markers, and let the user decide.
 
 ## Git
