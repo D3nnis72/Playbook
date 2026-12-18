@@ -172,6 +172,8 @@ Das gilt nur für Screens, die die App heute so zeigt. Eine Designänderung ist 
 
 Vor dem ersten eigenen `use_figma`-Skript `references/plugin-api-pitfalls.md` lesen. Dort stehen die Fallen der Plugin API, die `figma-use` nicht nennt, etwa was `clone()`, `resize()` und `combineAsVariants` nebenbei tun.
 
+Bei einer Feedbackrunde mit vielen Punkten schaust du dir die betroffenen Seiten und den Code zuerst selbst an. Danach bekommt jedes Problem einen eigenen Subagenten mit gemeinsamer Brief-Datei, in der Wortwahl, Kennzahlen und Status-Vokabular vorab festgelegt sind und jeder Agent eigene Zeilen oder Abschnitte bekommt, damit parallele Agenten gleich benennen und sich nicht überschreiben. Die Ergebnisse prüfst du per Screenshot, Querschnittliches wie Zähler, `0×`-Bausteine, Übersicht und Skill räumst du selbst auf. Kennzahlen, die in allen Zeilen stehen, prüfst du am Ende erneut, weil andere Agenten Zeilen klonen.
+
 ## Pixelgenaue Prüfung
 
 Bei jedem Umbau ohne Designänderung: vorher und nachher je Section ein Screenshot in voller Auflösung (`get_screenshot` mit `maxDimension` 7000), dann

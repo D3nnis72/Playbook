@@ -40,6 +40,7 @@ Present a design and get approval before building when choices are open, because
 **Exploring approaches:**
 
 - Propose 2-3 approaches with trade-offs, lead with your recommendation and say why.
+- When the open question is a visual layout or a generative algorithm, build a small local playground with live measured numbers before drawing variants in a design tool, because the user reacts to what they see and a playground iterates in seconds where static frames take minutes. Validate it against the real constraints from the code first, since a prototype that ignores them misleads, then show 2-3 options as pictures with their numbers and recommend one.
 - Record the chosen approach on the canvas and collapse the candidate list; rejected alternatives stay as one line each.
 - Cut features the goal does not need (YAGNI), because each one adds build and review cost without serving the request.
 
