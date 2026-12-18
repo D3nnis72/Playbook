@@ -36,7 +36,7 @@ Once **0 P1 and 0 P2 remain** and all gates pass:
 
 1. Follow the repo's `squash` skill so the branch has **one clean commit** on top of `<base>` (verify `--shortstat` matches before and after).
 2. Push the branch (`git push -u origin HEAD`, or `--force-with-lease` if squashed over an already-pushed branch).
-3. Write the PR body following `runtime.pr_description_guide` when configured (for `askLio`: `/Users/dennis/Documents/CustomSkills/LioSkills/skills/lio-asklio-change/references/pr-description.md` and `references/git-and-pr.md`), otherwise the repo's `description` skill.
+3. Write the PR body following `runtime.pr_description_guide` when configured, otherwise the repo's `description` skill.
    - The guide owns structure (TL;DR first), length budget and wording; do not restate or extend it here.
    - **Never leak internal orchestration jargon into GitHub PRs:** reviewers do not know internal wave numbers, card IDs (`PR-14-plan`), review ledgers, bot round counts, or playbook paths. Never commit playbook files, canvases, or `.env` into the code repo.
 4. Open the PR via `pull_request_create` against the PR's target base (`main` or parent stacked branch).
