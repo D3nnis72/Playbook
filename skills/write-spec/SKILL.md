@@ -7,11 +7,9 @@ description: Use when design is approved in brainstorming and you need to author
 
 ## Overview
 
-Author and validate a design spec from an approved canvas. Size the work, write the spec, run **one** review pass, then invoke writing-plans. Do not wait for the user to approve the spec.
+Author and validate a design spec from an approved canvas. Size the work, write the spec, run one review pass, then invoke writing-plans. Do not wait for the user to approve the spec: they already approved the canvas, so a spec approval pause adds a round trip without a new decision. The one exception is a Scope that contradicts the canvas (Step 5).
 
 A spec is the **contract between the canvas and the planning agent**. The canvas is the thinking document the user approved. The spec formalizes what to build and already did the project homework so the planner does not have to rediscover the system. It is not an implementation plan. Source file paths (`src/...:134`), code blocks, and step sequences belong in writing-plans. Product names the canvas settled belong in the spec.
-
-**Announce at start,** in the user's language: "I'm using the write-spec skill to author and validate the design spec."
 
 **Inputs:** Approved brainstorming **Canvas** (`docs/playbook/canvases/<topic>.md` or `docs/playbook/canvases/<topic>/NN_<step>.md`) when one exists; otherwise the approved design in this session.
 
@@ -19,11 +17,9 @@ A spec is the **contract between the canvas and the planning agent**. The canvas
 1. Spec file: `docs/playbook/specs/YYYY-MM-DD-<topic>-design.md` — **temporary** working artifact, not durable product knowledge
 2. Optional companion — same directory, `YYYY-MM-DD-<topic>-<kind>.md` where `<kind>` is `roadmap` or `adr` (both temporary with the canvas; a decision that outlives the work goes to its knowledge owner, as a `type: decision` doc where it needs its own reasoning, and an ADR may only keep history that links there)
 
-**Not an output: documentation updates.** This skill never edits canonical docs and never guesses which docs will need editing. Canonical docs explain current truth, and the code does not exist yet. Every plan's final work unit discovers and performs the doc updates from the real diff — see writing-plans. After that, leftover playbook files may only hold remaining work: delete or strip specs/plans/canvases; ask only when dependencies or ownership are unclear.
+**Not an output: documentation updates.** This skill never edits canonical docs and never guesses which docs will need editing. Canonical docs explain current truth, and the code does not exist yet. Every plan's final work unit discovers and performs the doc updates from the real diff (see writing-plans), and then closes out playbook leftovers as Closing out in the brainstorming skill's `references/canvas.md` describes.
 
 ## Checklist
-
-You MUST create a task for each item and complete them in order:
 
 1. **Read the Canvas** — the approved brainstorm this spec covers (in a step folder `docs/playbook/canvases/<topic>/NN_<step>.md`, read `00_overview.md` for framing and the target `NN_<step>.md` for the step); if there is no canvas, use the approved design in this session
 2. **Recon the project** — look at the real system for where this lives, what already exists, and which docs bind it
@@ -33,33 +29,7 @@ You MUST create a task for each item and complete them in order:
 6. **Review pass** — dispatch one reviewer, fix blockers yourself, no re-review
 7. **Conflict ping or continue** — ping the user only if Scope contradicts the canvas; otherwise invoke writing-plans
 
-## Process Flow
-
-```dot
-digraph write_spec {
-    rankdir=TB;
-    node [shape=box];
-
-    "Read Canvas + recon project" -> "Size the work (S/M/L)";
-    "Size the work (S/M/L)" -> "Exit: implement, or writing-plans at Lite tier" [label="S"];
-    "Size the work (S/M/L)" -> "Write spec at sized detail level" [label="M or L"];
-    "Write spec at sized detail level" -> "Dispatch spec reviewer (./spec-reviewer-prompt.md)";
-    "Dispatch spec reviewer (./spec-reviewer-prompt.md)" -> "Approved?";
-    "Approved?" -> "Fix blockers in spec" [label="no"];
-    "Fix blockers in spec" -> "Scope contradict canvas?" [label="self-fix, no re-review"];
-    "Approved?" -> "Scope contradict canvas?";
-    "Scope contradict canvas?" -> "Ping user, then writing-plans" [label="yes"];
-    "Scope contradict canvas?" -> "Invoke writing-plans skill" [label="no"];
-}
-```
-
-**The terminal state is invoking writing-plans.** Do NOT write implementation plans, code, or invoke subagent-driven-development here.
-
-<HARD-GATE>
-Do NOT invoke writing-plans until the review pass is clean (or its blockers are fixed). Do NOT wait for the user to approve the spec. Ping them only when Scope contradicts the canvas. Do NOT edit canonical documentation in this skill. Do NOT commit unless the user requests a commit.
-</HARD-GATE>
-
-The user already approved the canvas. A spec approval pause is not a gate. Do not ask them to read the spec before planning.
+This skill ends by invoking writing-plans once the review pass is clean or its blockers are fixed. It writes no plan or code and does not invoke subagent-driven-development, because the plan's tier decides how execution runs.
 
 ## Step 1: Carry what the conversation already settled
 
@@ -81,15 +51,15 @@ Detail is proportional to size. Decide the size **before writing anything**, and
 
 | Size | Looks like | What to write |
 |------|------------|---------------|
-| **S** | One contained change: a component tweak, a copy change, a fix with a known cause, one endpoint's behavior | **No spec.** Implement directly, then close the step by its exit (Step exits in brainstorming) and delete the canvas when no step is open. Write a **Lite** plan when the user wants an artifact — say the tier out loud so writing-plans does not default to its Full shape. |
+| **S** | One contained change: a component tweak, a copy change, a fix with a known cause, one endpoint's behavior | **No spec.** Implement directly, then close the step by its exit (Closing out in the brainstorming skill's `references/canvas.md`). Write a **Lite** plan when the user wants an artifact, and say the tier so writing-plans does not default to its Full shape. |
 | **M** | One capability or contained change — even when it touches several files, runtimes, or domains. No new product flow; Verification is usually a short Check walkthrough | `Vision` (with `Target`), `Scope`, short `Verification`, plus `Approach` when the design introduces named units or picks a mechanism. Skip `Not now` when there is nothing to exclude. **Usual plan tier: Lite.** |
 | **L** | Multiple independent capabilities in one spec, a complete user/system flow, or a new subsystem with Flow-level verification. Touching several domains alone is not L | All sections. **Usual plan tier: Full.** |
 
-**Announce the size and why** in one sentence before writing. If the user disagrees, take their size.
+**State the size and why** in one sentence before writing. If the user disagrees, take their size.
 
 **Multi-domain ≠ L.** A shared-package extraction, a cross-runtime contract move, or a change that lists several Affected domains is still M when it is one capability that stands or falls together. L is for scope that could be split into separate specs, or for a flow others will extend as a subsystem.
 
-Brainstorming already decided whether a spec is warranted at all ("pipeline vs. local fix"). This step decides how much spec. When brainstorming invoked this skill but the work is clearly **S**, say so and move on — do not pad a small change into a full spec. Implement, then close the canvas step the same way.
+Brainstorming already decided whether a spec is warranted at all; this step decides how much. When the work is clearly **S** after all, say so and implement instead of padding a small change into a spec.
 
 **Size travels downstream.** Put the expected plan tier in the header (`Direct` / `Lite` / `Full`). writing-plans owns the final call and the tier definitions, but it starts from this hint — do not leave it blank and let "several files" upgrade an M spec into a Full plan.
 
@@ -171,8 +141,6 @@ Write tight sentences or short bullets — two to four sentences per named unit,
 
 **Level test — kind and home, not source locations.** “A durable onboarding workflow record owned by the onboarding domain” belongs here. `src/onboarding/...` and SQL belong in the plan. Asset contracts, type names, routes, and field lists the canvas already used also belong here or in Target, depending on which section owns them. Field lists belong here only when already agreed.
 
-**No separate Decisions section.** A standalone Decisions table is legacy. If you find yourself building one, fold each row into the Approach paragraph it belongs to.
-
 ### Scope
 
 This is the project half of the contract. The author looked at the real system. The planner should already know where to work and where to find things.
@@ -199,11 +167,11 @@ Cover, in short bullets:
 
 The list should be short and specific: three or four documents an implementer must read before starting, not everything that mentions the topic. If a needed doc does not exist, say so — that is a gap worth recording rather than an excuse to invent conventions.
 
-**Skills to use** names the domain skills the implementer should invoke — the Supabase skill for edge functions and Postgres, the frontend design skill for new interface surfaces, the shadcn skill for component work, and so on. The plan repeats them per task; the spec establishes which apply at all.
+**Skills to use** names the domain skills the implementer should invoke: the Supabase skill for edge functions and Postgres, the project's design-system skill for new interface surfaces, the shadcn skill for component work, and so on. The plan repeats them per task; the spec establishes which apply at all.
 
 **Docs to read are not docs to update.** Which docs need *updating* is discovered after the code exists — the plan's final work unit runs a change-scoped docdriven audit against the real diff. Do not try to predict that list here. When the work *is* knowledge records, Target names those records; the plan still discovers leftover index updates from the diff.
 
-If this recon finds that the canvas cannot land as approved — missing primitive, a doc that contradicts the locked design, work that would rewrite something the canvas left alone — **stop and ping the user** before writing the plan. That is the only spec-time user gate.
+If this recon finds that the canvas cannot land as approved, ping the user before the plan (Step 5).
 
 ### Verification
 
@@ -302,13 +270,13 @@ observable verify path. Name surfaces; do not re-explain their rules.>
 
 There is no doc-impact section. Documentation updates are discovered from the real diff and performed by the plan's final work unit.
 
-**Legacy specs** may use Problem / Goal / Non-Goals / Design / Testing Strategy, a standalone Decisions table, Today/Done grids, the older Vision Contract, or a top-level `Now → Target` section. Migrate when implementation touches them: fold decisions into Approach prose, Target into free text under Vision, and Blueprint file-level detail into the plan.
+**Older spec formats** (a standalone Decisions table, Problem / Goal / Design sections and similar) are migrated to this template when implementation touches them: decisions fold into Approach, file-level detail moves to the plan.
 
 ## Step 4: Review Pass
 
 **One pass. One reviewer. No re-review.** Iterations that do not change the outcome are waste — the reviewer reports, you fix, you move on.
 
-**Review subagent:** Check whether your runtime has a dedicated review subagent configured. **OpenCode:** use your `review` subagent (`Subagent (review):` in the prompt template). **Other runtimes:** look in platform config, agent manifests, or project docs for a subagent named `review`, `code-reviewer`, or similar with readonly/edit-deny permissions — use it when present. Fall back to `general-purpose` only when no review subagent exists. Do not substitute an inline self-review when a review subagent is available. When subagents are unavailable entirely, perform the same review scope yourself in readonly mode.
+**Review subagent:** Check whether your runtime has a dedicated review subagent configured. **OpenCode:** use your `review` subagent (`Subagent (review):` in the prompt template). **Other runtimes:** look in platform config, agent manifests, or project docs for a subagent named `review`, `code-reviewer`, or similar with readonly/edit-deny permissions — use it when present. Fall back to `general-purpose` only when no review subagent exists. Prefer any subagent over an inline self-review, because a fresh context catches what the author reads past. When subagents are unavailable entirely, perform the same review scope yourself in readonly mode.
 
 Dispatch using [spec-reviewer-prompt.md](spec-reviewer-prompt.md), filling in:
 - `[SPEC_FILE_PATH]` — the saved spec
@@ -319,20 +287,16 @@ Dispatch using [spec-reviewer-prompt.md](spec-reviewer-prompt.md), filling in:
 **Scope:** placeholders, canvas fidelity (same nouns, not a category paraphrase), Target as a readable summary (packed inventory is a finding), Approach only when a mechanism is needed, Scope as a project map (where to work, what already exists and where to find it, docs, skills), section ownership, project alignment, verification as a walkthrough with evidence, and path discipline (`src/...:line` is leakage; docs paths and area homes in Scope are not).
 
 **Dispatch rules:**
-- Do not pre-judge findings — the reviewer raises, you adjudicate
-- Do not paste session history — pass paths and constraints only
+- Do not pre-judge findings; the reviewer raises, you adjudicate
+- Pass paths and constraints only, not session history, so the reviewer judges the file as a planner will read it
 - Advisory items do not block; fix blockers unless the user chooses otherwise
-- Fix blockers yourself and proceed — do not re-dispatch the reviewer
-- When the runtime supports model selection for subagents, prefer a different model family from the authoring agent. Do not hard-code model slugs.
+- Fix blockers yourself and proceed without re-dispatching the reviewer
+- When the runtime supports model selection for subagents, prefer a different model family from the authoring agent, because a same-family reviewer shares its blind spots. Do not hard-code model slugs; they go stale.
 
 ## Step 5: Continue to the plan
 
-After the review pass, do **not** ask the user to approve the spec.
+If Scope contradicts the canvas (a missing primitive, a binding doc that conflicts with the locked design, work that would rewrite something the canvas left alone), ping the user and invoke writing-plans once they answer. This is the only spec-time user gate.
 
-If Scope contradicts the canvas (missing primitive, a binding doc that conflicts with the locked design, work that would rewrite something the canvas left alone), ping the user, then invoke writing-plans once they answer.
+Otherwise invoke writing-plans right away. The plan is written from Target plus Scope (and Approach when present).
 
-Otherwise invoke writing-plans immediately. The plan is written from Target plus Scope (and Approach when present).
-
-**Commit:** only when the user requests a commit. Commit the spec (and the canvas if it is new or changed).
-
-**Terminal state:** invoke writing-plans — no other skill.
+When the user asks for a commit, commit the spec together with the canvas if it is new or changed.

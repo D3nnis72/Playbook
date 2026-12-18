@@ -96,7 +96,7 @@ Subagent (review):
     | Dependencies | Depends-on column matches task Interfaces — no circular deps |
     | Parallel safety | Work units in the same wave do not write the same files |
     | Sequencing | Integration/wiring units run after the units they consume |
-    | Documentation work unit | **Required.** The final work unit is the documentation update, alone in the last wave, depending on all preceding units, and carrying a review checkpoint. It must invoke playbook:docdriven-audit in change-scoped mode over the plan's diff range to discover the docs, and playbook:docdriven to write them. Its absence is a blocker; a hand-written list of docs in place of the audit step is also a blocker. |
+    | Documentation work unit | **Required.** The final work unit is the documentation update, alone in the last wave, depending on all preceding units, and carrying a review checkpoint. It must invoke docdriven-audit in change-scoped mode over the plan's diff range to discover the docs, and docdriven to write them. Its absence is a blocker; a hand-written list of docs in place of the audit step is also a blocker. |
     | Review checkpoints | Checkpoints sit at logical package boundaries and dependency boundaries, with required ones on the last code work unit and the documentation work unit. A checkpoint on every work unit is a finding; a single checkpoint spanning many independent packages is also a finding. |
 
     ## Readonly

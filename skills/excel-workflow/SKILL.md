@@ -29,20 +29,18 @@ digraph excel_choice {
 
 | Fall | Werkzeug | Warum und wie |
 | --- | --- | --- |
-| **Große Dateien lesen oder ausgewählte Spalten extrahieren** | [scripts/xlsx_stream.py](scripts/xlsx_stream.py) | Liest `xl/workbook.xml`, `xl/sharedStrings.xml` und das Zielblatt in 4-MB-Chunks direkt aus dem ZIP-Archiv (`sheets`, `headers`, `stream`, `inputs`). Verbraucht kaum RAM, ist um Größenordnungen schneller als `openpyxl` und prüft vorher/nachher `(st_size, st_mtime_ns)` auf Unverändertheit der Quelle. |
-| **Struktur, Formeln, Validierungen und Werte ohne laufendes Excel prüfen** | `openpyxl` (`data_only=False` und `data_only=True`) oder OOXML-Prüfung | Zwei Ladevorgänge nutzen: `data_only=False` für Formeln, `data_only=True` für gecachte Werte. **Niemals eine mit `data_only=True` geöffnete Mappe speichern**, da sonst alle Formeln gelöscht werden. Siehe [builders-and-ooxml.md](references/builders-and-ooxml.md). |
-| **Neue Liefer- oder Review-Arbeitsmappe mit Tabellen, Formeln und Vorschau erzeugen** | `@oai/artifact-tool` (in der Codex-Laufzeit) oder `openpyxl` mit anschließendem Recalc | `@oai/artifact-tool` berechnet Formeln über `wb.recalculate()` und rendert PNGs über `wb.render()`. Relative Hyperlinks danach per OOXML ergänzen und `${target}.inspect.ndjson` löschen. Siehe [builders-and-ooxml.md](references/builders-and-ooxml.md). |
+| **Große Dateien lesen oder ausgewählte Spalten extrahieren** | [scripts/xlsx_stream.py](scripts/xlsx_stream.py) | Liest `xl/workbook.xml`, `xl/sharedStrings.xml` und das Zielblatt in 4-MB-Chunks direkt aus dem ZIP-Archiv (`sheets`, `headers`, `stream`, `inputs`). Verbraucht kaum RAM, ist um Größenordnungen schneller als `openpyxl` und prüft vorher/nachher `(st_size, st_mtime_ns)` auf Unverändertheit der Quelle. `pandas.read_excel` und `openpyxl` im `read_only`-Modus parsen dagegen jede Zelle bis zur Zielspalte als Python-Objekt, und Zusatz-Engines wie `calamine` fehlen oft. |
+| **Struktur, Formeln, Validierungen und Werte ohne laufendes Excel prüfen** | `openpyxl` (`data_only=False` und `data_only=True`) oder OOXML-Prüfung | Zwei Ladevorgänge nutzen: `data_only=False` für Formeln, `data_only=True` für gecachte Werte. Eine mit `data_only=True` geöffnete Mappe nie speichern, weil das alle Formeln löscht. Siehe [builders-and-ooxml.md](references/builders-and-ooxml.md). |
+| **Neue Liefer- oder Review-Arbeitsmappe mit Tabellen, Formeln und Vorschau erzeugen** | `@oai/artifact-tool` (in der Codex-Laufzeit) oder `openpyxl` mit anschließendem Recalc | `@oai/artifact-tool` berechnet Formeln über `wb.recalculate()` und rendert PNGs über `wb.render()`. Nach `openpyxl` immer neu berechnen, weil es beim Speichern alle gecachten Formelwerte löscht und jede Vorschau oder ein Lesen mit `data_only=True` sonst überall `None` zeigt. Relative Hyperlinks danach per OOXML ergänzen und `${target}.inspect.ndjson` löschen. Siehe [builders-and-ooxml.md](references/builders-and-ooxml.md). |
 | **Bestehende Mappe mit Live-Formeln, Dashboard, nativen Zeilenkopien oder bei geöffnetem Excel ändern** | `xlwings` und Microsoft Excel | Auf macOS über Launch Services (`open -g` bzw. ausgeblendet `open -g -j`) öffnen, nur betroffene Blätter berechnen und Zwischenablage bei `copy()` / `copy_picture()` schützen. Siehe [xlwings-macos.md](references/xlwings-macos.md). |
 
-## 2. Fünf Pflichtregeln vor, während und nach dem Schreiben
-
-**Ein Verstoß gegen den Wortlaut dieser Regeln ist ein Verstoß gegen ihren Sinn.** Auch unter Zeitdruck keinen dieser Schritte überspringen.
+## 2. Regeln vor, während und nach dem Schreiben
 
 ### Regel 1: Offene Dateien, Sperren und `Saved`-Zustand vorab prüfen
 * Vor jedem Schreib- oder Rebuild-Auftrag prüfen, ob eine Sperrdatei `~$<Dateiname>.xlsx` existiert und ob Microsoft Excel läuft.
-* Läuft Excel, über `Path(book.fullname).resolve() == target.resolve()` prüfen, ob die Zieldatei in genau dieser einen Instanz offen ist. Mehrere Excel-Instanzen, eine mehrfach geöffnete Datei, Schreibschutz (`read_only`) oder eine `~$`-Sperrdatei ohne zugeordnetes offenes Workbook in dieser Instanz stoppen den Lauf sofort. Niemals eine `~$`-Sperrdatei löschen.
-* Ist die Zieldatei in Excel offen und hat ungespeicherte Änderungen (`saved == False`), sofort anhalten und den Zustand erhalten. Niemals einfach `book.save()` aufrufen, um ungespeicherte Änderungen des Nutzers ungeprüft mitzuspeichern, und niemals den `Saved`-Schalter manuell umlegen. Ausnahme ist nur eine im Projekt-Skill ausdrücklich dokumentierte Schließfreigabe für feste Projektdateien.
-* Andere offene Arbeitsmappen des Nutzers bleiben unangetastet offen. Globale Excel-Einstellungen wie `app.calculation` niemals für eine Probe umstellen, wenn Nutzermappen offen sind.
+* Läuft Excel, über `Path(book.fullname).resolve() == target.resolve()` prüfen, ob die Zieldatei in genau dieser einen Instanz offen ist. Mehrere Excel-Instanzen, eine mehrfach geöffnete Datei, Schreibschutz (`read_only`) oder eine `~$`-Sperrdatei ohne zugeordnetes offenes Workbook in dieser Instanz stoppen den Lauf sofort. Eine `~$`-Sperrdatei nie löschen, weil sie zu einer anderen Sitzung gehören kann.
+* Ist die Zieldatei in Excel offen und hat ungespeicherte Änderungen (`saved == False`), sofort anhalten und den Zustand erhalten. Kein `book.save()`, weil es die ungespeicherten Änderungen des Nutzers ungeprüft mitspeichert oder seinen Stand überschreibt. Erst `book.api.saved.get()` und die Live-Werte gegen das Backup prüfen und bei bereits offener Datei auf einer Kopie proben. Den `Saved`-Schalter nie manuell umlegen, weil das ungespeicherte Arbeit des Nutzers verdeckt. Ausnahme ist nur eine im Projekt-Skill ausdrücklich dokumentierte Schließfreigabe für feste Projektdateien.
+* Andere offene Arbeitsmappen des Nutzers bleiben unangetastet offen. Globale Excel-Einstellungen wie `app.calculation` nicht für eine Probe umstellen, solange Nutzermappen offen sind, und nur die Zielblätter über `book.app.api.calculate(sheet.used_range.api)` berechnen, weil `app.calculate()` alle offenen Nutzermappen neu berechnet und sie als ungespeichert markiert.
 
 ### Regel 2: Original nie ohne Sicherung überschreiben und bei Risiko erst proben
 * Vor jeder Änderung am Original eine unveränderte Sicherungskopie anlegen und per SHA-256 bestätigen (`sha256(backup) == sha256(source)`).
@@ -63,7 +61,7 @@ digraph excel_choice {
   # Manuelle Reviewspalten vor einem Rebuild anhand eines stabilen Schlüssels sichern
   python3 -I <pfad-zum-skill>/scripts/xlsx_stream.py inputs workbook.xlsx --sheet "Sheet1" --key "Supplier Number" --fields "Review Status,Approval,Notes" --header-row 7
   ```
-* Niemals vorbereitete JSON- oder CSV-Stände als alleinige Quelle nehmen, wenn das Workbook seitdem manuell bearbeitet worden sein kann.
+* Vor einem Rebuild einer Review-Arbeitsmappe die bestehenden manuellen Eingabespalten aus der Zieldatei auslesen. Vorbereitete JSON- oder CSV-Stände reichen als alleinige Quelle nicht, wenn das Workbook seitdem manuell bearbeitet worden sein kann.
 * Bestehende Formeln, ausgeblendete Hilfsspalten, Datenvalidierungen (`dataValidation`), bedingte Formatierungen, Tabellenbereiche (`tableParts`) und Hyperlinks erhalten. Keine Formelzellen durch berechnete Festwerte überschreiben.
 
 ### Regel 4: Nach dem Schreiben Zeilenzahl, Summen und Live-Reaktion abgleichen
@@ -75,28 +73,11 @@ digraph excel_choice {
 ### Regel 5: Ergebnis per Vorschau oder erneutem Lesen prüfen und ehrlich berichten
 * Nach dem Speichern das Ergebnis durch erneutes Einlesen der gespeicherten Datei und, wo eine Render- oder Excel-Umgebung verfügbar ist, über PNG-Vorschauen der betroffenen Bereiche (`wb.render()` oder `Range.copy_picture()`) prüfen.
 * In den Vorschauen auf abgeschnittenen Text, Zeilenhöhen, Spaltenbreiten, Zahlen- und Datumsformate, Statusfarben und versehentliche Durchstreichungen (aus Excels manuellem Berechnungsmodus) achten.
-* **Bildexport ist nicht gleich Bildprüfung:** Im Bericht klar trennen, ob Bilder nur erzeugt oder tatsächlich vom Agenten gelesen und visuell kontrolliert wurden.
+* **Bildexport ist nicht gleich Bildprüfung:** Ein erfolgreicher Export heißt nur, dass eine Datei geschrieben wurde. Im Bericht klar trennen, ob Bilder nur erzeugt oder tatsächlich gelesen und auf Textabschnitt, Farben und Zahlenformate geprüft wurden.
 * **Exporte gegen ihren Verbraucher prüfen:** Eine CSV- oder Excel-Datei, die ein anderes System importiert oder jemand in Excel öffnet, vor der Übergabe gegen dieses Ziel prüfen: Größen- und Zeilenlimit des Uploads, die erwarteten Spalten und ihr Mapping (beim Nutzer oder in der Importvorlage nachsehen, nicht raten), Trennzeichen und Encoding. Excel fasst höchstens 32.767 Zeichen pro Zelle und 1.048.576 Zeilen pro Blatt; längere Inhalte werden beim Öffnen abgeschnitten oder verschieben die Zeilen. Die längste Zelle und die Zeilenzahl deshalb messen und im Bericht nennen.
 * **Nur bestandene Prüfungen melden:** Konnte eine Prüfung mangels laufendem Excel oder fehlender Vorschau nicht durchgeführt werden, diese Grenze im Abschlussbericht ausdrücklich offen benennen.
 
-## 3. Häufige Ausreden und rote Linien
-
-| Ausrede | Realität |
-| --- | --- |
-| „Ich nehme für die 90-MB-Datei schnell `pandas.read_excel` oder `openpyxl` im `read_only`-Modus.“ | `openpyxl` parst trotzdem jede Zelle bis zur Zielspalte als Python-Objekt, und Zusatz-Engines wie `calamine` fehlen oft. `scripts/xlsx_stream.py` liest nur die gewünschten Spalten per Byte-Regex in Sekunden und prüft `st_mtime_ns`. |
-| „Die Datei ist in Excel offen (`~$...`), ich verbinde mich per `xlwings`, schreibe die Zelle und rufe `wb.save()` auf.“ | Wenn der Nutzer ungespeicherte Änderungen in der Mappe hat, speichert `wb.save()` diese ungeprüft mit oder überschreibt seinen Stand. Erst `book.api.saved.get()` und Live-Werte gegen das Backup prüfen; bei bereits offener Datei auf einer Kopie proben. |
-| „Ich rufe kurz `wb.app.calculate()` auf, damit das Dashboard stimmt.“ | `app.calculate()` berechnet alle offenen Nutzermappen in Excel und markiert fremde Mappen als ungespeichert. Immer nur die Zielblätter über `book.app.api.calculate(sheet.used_range.api)` berechnen. |
-| „Ich schreibe die Werte direkt mit `openpyxl` in die Zieldatei zurück, das geht am schnellsten.“ | `openpyxl` löscht beim Speichern alle gecachten Formelwerte. Wer die Datei in einer Vorschau oder mit `data_only=True` öffnet, sieht überall `None`, bis neu berechnet wurde. |
-| „Die PNG-Vorschauen wurden ohne Fehler exportiert, also passt das Layout.“ | Ein erfolgreicher Export heißt nur, dass eine Datei geschrieben wurde. Erst wenn du das Bild gelesen und auf Textabschnitt, Farben und Zahlenformate geprüft hast, ist die Sichtprüfung abgeschlossen. |
-
-**Rote Linien (Sofort stoppen):**
-* `load_workbook(..., data_only=True)` gefolgt von `.save()`
-* Löschen einer `~$`-Sperrdatei oder Überschreiben einer Datei, während eine nicht zugeordnete Sperre existiert
-* Direktes Überschreiben einer Zieldatei ohne vorherige Sicherung und Hash-Prüfung
-* Rebuild einer Review-Arbeitsmappe ohne vorheriges Auslesen der bestehenden manuellen Eingabespalten aus der Zieldatei
-* Globales Umstellen von `app.calculation` in einer Excel-Instanz mit offenen Nutzermappen
-
-## 4. Zusammenspiel mit Projekt-Skills
+## 3. Zusammenspiel mit Projekt-Skills
 
 Ein Projekt-Skill (etwa `project-excel` oder der Excel-Abschnitt in einem Projekt-DocDriven-Skill) wiederholt diese Grundregeln nicht, sondern verweist am Anfang auf `excel-workflow` und regelt nur:
 1. Feste Dateipfade, virtuelle Umgebungen und vorhandene Projekt-CLIs (wie `tracker_edit.py` oder Build-Skripte).

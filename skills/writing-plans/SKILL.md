@@ -9,23 +9,17 @@ description: Use when a change needs a written implementation plan before touchi
 
 Write implementation plans for an engineer who has zero context for this codebase: which files to touch, what each task must produce, and how to prove it works. Assume they are skilled but know almost nothing about our toolset or problem domain, and do not know our test conventions well.
 
-**Plans carry decisions, not volume.** Size the plan before writing it. Most changes need far less than the full template, and ceremony spent on a small change is not recoverable. DRY. YAGNI. TDD. Frequent commits.
-
-**Announce at start,** in the user's language: "I'm using the writing-plans skill to create the implementation plan — [tier] tier, because [reason]. Execution: wait (default) / same-session after the plan."
+**Plans carry decisions, not volume.** Size the plan before writing it. Most changes need far less than the full template, and ceremony spent on a small change is not recoverable.
 
 **Upstream:** The spec, when there is one, has passed write-spec's review pass. The user already approved the canvas; write-spec does not wait for spec approval. Plan review verifies traceability, buildability, parsimony, and execution topology — it does not re-audit whether the design is doable, which write-spec settled.
 
 **Downstream of the spec:** the spec is the contract between the canvas and this plan. Target is what to build. Scope is where it lives and what already exists. This plan adds source-file locations and step-level detail. Carry those spec names through; do not rename them into a more general category. The spec's Verification walkthrough becomes real checks (prefer existing suites); do not invent a unit test per Approach unit unless an outcome requires it. Map Target outcomes onto Scope homes. If Approach is present, every unit named there gets a file and a task under the name the spec gave it. If Approach (or its `### Shapes`) lists what a unit carries, use those fields — do not silently invent a different model. If a named unit has no home in the plan, either the plan is incomplete or the spec's design changed — resolve it before execution rather than silently renaming.
 
-**Context:** If working in an isolated worktree, it should have been created via the `playbook:using-git-worktrees` skill at execution time.
-
 **Save plans to:** `docs/playbook/plans/YYYY-MM-DD-<feature-name>.md`
 - (User preferences for plan location override this default)
-- Playbook plans/specs/canvases are **temporary**. Knowledge docs own shipped truth. Specs and canvases may only hold remaining work. After implementation + docdriven, delete or strip leftovers per the documentation work unit — do not leave a finished design beside `docs/knowledge/`. Ask only when ownership is unclear.
+- Plans, specs and canvases are temporary; the plan's closing work deletes or strips them as Closing out in the brainstorming skill's `references/canvas.md` describes.
 
 ## Checklist
-
-You MUST create a task for each item and complete them in order:
 
 1. **Size the plan** — Direct / Lite / Full; **Direct exits this skill**
 2. **Map the files** — what gets created or modified, and what each one owns
@@ -72,7 +66,7 @@ Decide the tier **before writing anything** and state it in the plan header.
 | Review checkpoints | — | one review at the end | ✓ as declared |
 | Plan reviewer subagent | — | — (self-check instead) | ✓ |
 | Documentation update | fold into the change | final task of the plan | own work unit + checkpoint |
-| Execution path | implement inline | playbook:executing-plans, or inline | playbook:subagent-driven-development |
+| Execution path | implement inline | executing-plans, or inline | subagent-driven-development |
 
 This table is the contract downstream skills read. Do not invent a fourth shape. The Lite/Full execution path names the skill to load **when execution starts**. It does not mean this skill starts coding. Direct still implements immediately because there is no plan file.
 
@@ -84,7 +78,7 @@ Before defining tasks, map which files will be created or modified and what each
 - You reason best about code you can hold in context at once, and your edits are more reliable when files are focused. Prefer smaller, focused files over large ones that do too much.
 - Files that change together should live together. Split by responsibility, not by technical layer.
 - In existing codebases, follow established patterns. If the codebase uses large files, don't unilaterally restructure — but if a file you're modifying has grown unwieldy, including a split in the plan is reasonable.
-- Never list a copy as the file to modify: an installed skill (for example under `~/.claude/skills` or `~/.agents/skills`), a generated file, or a vendored package. The implementer edits exactly the path the plan names, and the next install, build or update overwrites the copy. Name the source file instead, and add the step that refreshes the copy. For a skill that is its source repository, then commit, push and reinstall, as playbook:writing-skills describes. If you cannot find the source, say so in the plan instead of falling back to the copy.
+- Never list a copy as the file to modify: an installed skill (for example under `~/.claude/skills` or `~/.agents/skills`), a generated file, or a vendored package. The implementer edits exactly the path the plan names, and the next install, build or update overwrites the copy. Name the source file instead, and add the step that refreshes the copy. For a skill that is its source repository, then commit, push and reinstall, as writing-skills describes. If you cannot find the source, say so in the plan instead of falling back to the copy.
 
 ## Step 3: Decompose
 
@@ -147,16 +141,11 @@ One page. No Execution Schedule, no work unit table, no separate documentation w
 - [ ] Replace the inline filename expression at `src/export/dialog.tsx:134` with
       `buildFilename(project.name, new Date())`
 - [ ] Run `npm test` — expect PASS
-- [ ] Run playbook:docdriven-audit in change-scoped mode over `<base>..HEAD`;
-      apply what it flags per playbook:docdriven
-- [ ] Clean up playbook leftovers: Knowledge docs own shipped truth; specs and
-      canvases may only hold remaining work. Delete this plan. Delete the spec
-      if this slice is complete and no open spec still Depends on that file;
-      otherwise strip shipped units so only remaining work stays. Close each
-      finished canvas step by its exit (built → owner, deferred → `decision`
-      doc at the owner, dropped → one sentence in the overview); delete the
-      canvas when no step is open. Ask only when Depends-on or unfinished
-      steps make ownership unclear. Do not add an implemented history.
+- [ ] Run docdriven-audit in change-scoped mode over `<base>..HEAD`;
+      apply what it flags per docdriven
+- [ ] Close out playbook leftovers (Closing out in the brainstorming skill's
+      `references/canvas.md`): delete this plan, delete the spec or strip its
+      shipped units, close each finished canvas step by its exit
 - [ ] Commit
 ````
 
@@ -169,7 +158,7 @@ One page. No Execution Schedule, no work unit table, no separate documentation w
 ```markdown
 # [Feature Name] Implementation Plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use playbook:subagent-driven-development (recommended) or playbook:executing-plans to implement this plan. Steps use checkbox (`- [ ]`) syntax for tracking.
+> **For agentic workers:** Execute with subagent-driven-development (Full) or executing-plans (Lite). Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Tier:** Full
 
@@ -232,19 +221,13 @@ The work unit **discovers** what to document rather than following a pre-written
 
 | Job | Skill |
 |-----|-------|
-| Find which docs became false, from the diff | playbook:docdriven-audit, change-scoped mode |
-| Find oversized in-scope docs and plan splits | playbook:docdriven-audit, maintainability pass |
-| Write updates and execute splits | playbook:docdriven |
+| Find which docs became false, from the diff | docdriven-audit, change-scoped mode |
+| Find oversized in-scope docs and plan splits | docdriven-audit, maintainability pass |
+| Write updates and execute splits | docdriven |
 
 Why discovery instead of a list: at spec time the code does not exist, so any list of docs to update is a guess that goes stale as soon as a plan task changes. At the end of implementation the evidence is real. This also means the docs describe what was **built** — where implementation diverged from the spec, the divergence gets documented and recorded in `gaps.md` instead of silently contradicting the docs.
 
-**Do not restate documentation rules in the plan.** The plan's docs task names the skills and the diff range; those skills carry the procedure (including split plans in `docs/tmp/splits/`). Leftover cleanup is the exception: copy the trim-or-delete steps from [docs-work-unit-template.md](docs-work-unit-template.md) so the implementer does not have to reload this skill.
-
-**Playbook leftover cleanup.** Knowledge docs own shipped truth. Specs and canvases may only hold remaining work — strip shipped content, do not annotate it as history.
-
-The cleanup table is Step 8 of [docs-work-unit-template.md](docs-work-unit-template.md): delete the plan, delete or strip the spec, and close every finished canvas step by its exit (built, deferred, dropped, open; see Step exits in brainstorming).
-
-Direct implementation (no plan file) still runs this after docdriven if a spec or canvas exists.
+**Do not restate documentation rules in the plan.** The plan's docs task names the skills and the diff range; those skills carry the procedure (including split plans in `docs/tmp/splits/`). Leftover cleanup is the exception: the template's last step carries a short version so the implementer knows to do it. The rules live under Closing out in the brainstorming skill's `references/canvas.md`. Direct implementation (no plan file) still runs that cleanup after docdriven when a spec or canvas exists.
 
 ### Full task structure
 
@@ -332,7 +315,7 @@ Fix what fails and go to Step 6. If the plan keeps failing these because it has 
 
 ### Full: one reviewer pass
 
-**Review subagent:** check whether your runtime has a dedicated review subagent configured. **OpenCode:** use your `review` subagent (`Subagent (review):` in [plan-reviewer-prompt.md](plan-reviewer-prompt.md)). **Other runtimes:** look in platform config, agent manifests, or project docs for a subagent named `review`, `code-reviewer`, or similar with readonly/edit-deny permissions — use it when present. Fall back to `general-purpose` only when no review subagent exists. Do not substitute an inline self-review when a review subagent is available. When subagents are unavailable entirely, perform the same review scope yourself in readonly mode.
+**Review subagent:** choose it as write-spec's Step 4 describes (a configured readonly review subagent first, `general-purpose` as fallback, readonly self-review only without subagents).
 
 After writing and saving the complete plan including its Execution Schedule, dispatch **one** readonly plan reviewer using [plan-reviewer-prompt.md](plan-reviewer-prompt.md). Fill in `[PLAN_FILE_PATH]`, `[SPEC_FILE_PATH]`, and `[GLOBAL_CONSTRAINTS]` copied verbatim from the plan.
 
@@ -341,14 +324,14 @@ Fix blockers yourself, then go to Step 6. Do not re-dispatch the reviewer after 
 **Scope:** spec traceability, buildability, **parsimony** (no unnecessary new components, types, or files where something existing should be extended; fixtures and helpers reused), and Execution Schedule topology — including the documentation work unit and sane checkpoints. It does not re-audit whether the design is doable.
 
 **Reviewer prompt rules:**
-- Do not pre-judge findings — let the reviewer raise issues; you adjudicate when fixing
-- Do not paste session history into reviewer dispatches — paths and global constraints only
+- Do not pre-judge findings; let the reviewer raise issues and adjudicate when fixing
+- Pass paths and global constraints only, not session history, so the reviewer reads the plan as an implementer will
 - Advisory items do not block approval; fix blockers only unless you choose to act on advisory suggestions
 - If a finding conflicts with an intentional spec decision, present both to the user and ask which governs
 
 ## Step 6: Hand off
 
-A saved plan is not permission to start coding. Lock execution intent before this step, announce it, and do not revisit it.
+A saved plan is not permission to start coding, because the user often reads the plan first or runs it in a fresh session on another model. Lock execution intent before this step, announce it, and do not revisit it.
 
 **Same-session execute** only when the user explicitly asked to implement after the plan, *before* this step. Valid signals: `und direkt umsetzen`, `dann ausführen`, `setz danach um`, `plan and implement`, `execute after`, `go after planning`. Design approval, spec approval, and `bau X` / `build X` / `implement X` are **not** execute intent once a plan file exists. Direct (no plan file) still implements immediately.
 
@@ -359,33 +342,12 @@ A saved plan is not permission to start coding. Lock execution intent before thi
 Fill [execute-handoff-prompt.md](execute-handoff-prompt.md). Reply with:
 
 1. The plan path
-2. The execute skill for this tier (Lite: `playbook:executing-plans`; Full: `playbook:subagent-driven-development`)
+2. The execute skill for this tier (Lite: `executing-plans`; Full: `subagent-driven-development`)
 3. The filled prompt in a fenced code block, ready to paste into a fresh agent
 4. One line: say `go` to execute here instead
 
-Then **stop**. Do not invoke executing-plans or subagent-driven-development. Do not offer an execution-approach menu.
+Then stop. Do not invoke executing-plans or subagent-driven-development, and do not offer an execution-approach menu, because the tier already chose the skill.
 
 ### Same-session execute
 
-The tier already chose the skill. Invoke it now. Do not ask which approach.
-
-**Lite:** **REQUIRED SUB-SKILL:** playbook:executing-plans, or implement inline for the shortest plans.
-
-**Full:** **REQUIRED SUB-SKILL:** playbook:subagent-driven-development. Use playbook:executing-plans only if the user asked for inline execution.
-
-## Red Flags
-
-| Thought | Reality |
-|---------|---------|
-| "I'll write the full template to be safe" | The template is the Full tier. Safety on a small change is cost, not rigor. |
-| "This Lite plan needs an Execution Schedule too" | Then it is a Full plan, or it is padded. Re-read Step 1. |
-| "It touches three runtimes / five check commands, so Full" | One deliverable that stands or falls together is Lite. Independently reviewable packages make Full. |
-| "Others will import this package, so Full" | Reuse later is not sequencing risk during this plan. Lite extractions are allowed. |
-| "This work unit looks too small, I should add a task" | Do not pad. Size by reviewability, not volume. |
-| "I should spell out every function body" | Spell out decisions. A body the test already pins is transcription. |
-| "One more reviewer pass will help" | One pass, then you fix. Loops that don't change the outcome are waste. |
-| "The user asked for a plan, so it needs the whole shape" | Ask which tier they want, or size it yourself and say so. |
-| "The plan is done, so I should start implementing" | Stop. A plan file waits unless they asked to execute. |
-| "Build X means execute after the plan" | Direct implements. A written plan waits. |
-| "They approved the design, so continue into code" | Design approval is not execute intent. |
-| "I'll ask which execution approach" | The tier already chose the skill. Wait with a prompt, or invoke that skill. |
+Invoke the tier's skill now without asking which approach: executing-plans for Lite (or inline for the shortest plans), subagent-driven-development for Full. Use executing-plans on a Full plan only if the user asked for inline execution.

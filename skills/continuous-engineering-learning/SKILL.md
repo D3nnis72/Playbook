@@ -165,9 +165,7 @@ Ordne die Reibung danach einer oder mehreren Ursachen zu:
 
 Typische Signale sind Nachfragen wie „schau noch einmal genauer“, „was meinst du“, „wo ist der Button“, „immer noch“, „nicht das, was ich meinte“, „noch einmal vorschlagen“, „passt nicht“ oder „nicht professionell“. Solche Signale sind eine Korrektur des Arbeitsstands. Beende die Verteidigung der bisherigen Lösung, vergleiche sie mit der konkreten Anforderung und formuliere den korrigierten Vertrag neu. Schweigen ist keine Bestätigung. Klare positive Bestätigungen sind ein positives Signal, aber kein Beweis für eine technische oder sprachliche Verbesserung.
 
-Behandle gesprochene, gemischtsprachige oder fehlerhafte Prompts als komprimierte Absicht. Tippfehler sind keine Anforderungen. Wenn der Kontext die Absicht trägt, normalisiere sie intern und fasse sie in natürlicher Sprache zusammen. Wenn zwei Umsetzungen weiterhin plausibel sind, stelle genau eine fokussierte Frage. Trenne dabei ausdrücklich zwischen Pflicht, Vorschlag, Beispiel, bewahrtem Verhalten und offener Entscheidung.
-
-**REQUIRED COMMUNICATION CHECK:** Bei deutschen Antworten `german` anwenden. Bei jedem User-facing Text `unslop` anwenden. Prüfe kurze Sätze, konkrete Verben, natürliche Wortwahl, passende Sprache und fehlende generische KI- oder Marketingphrasen. Interne Identifier bleiben unverändert. Eine schlechte Formulierung im Nutzerprompt darf nie als Grund dienen, eine erkennbare Absicht nicht zu prüfen oder eine unklare Antwort nicht zu verbessern.
+Behandle gesprochene, gemischtsprachige oder fehlerhafte Prompts als komprimierte Absicht. Tippfehler sind keine Anforderungen, interne Identifier bleiben aber unverändert. Wenn der Kontext die Absicht trägt, normalisiere sie intern und fasse sie in natürlicher Sprache zusammen. Wenn zwei Umsetzungen weiterhin plausibel sind, stelle genau eine fokussierte Frage. Trenne dabei ausdrücklich zwischen Pflicht, Vorschlag, Beispiel, bewahrtem Verhalten und offener Entscheidung.
 
 ## 2b. Miss, ob ich die Antworten verstehe
 
@@ -260,7 +258,7 @@ Prüfe insbesondere:
 * Gibt es bereits einen Skill für dieses Problem?
 * Ist die relevante Anleitung dort bereits vorhanden?
 * Ist sie zu unklar, zu schwach oder zu allgemein formuliert?
-* Fehlen konkrete Handlungsschritte?
+* Fehlt das Ziel oder der Grund, aus dem der Agent die Schritte selbst ableiten kann?
 * Fehlen wichtige Trigger oder Grenzen?
 * Ist der Skill zu groß und sollte klarer strukturiert werden?
 * Existieren mehrere überlappende Skills?
@@ -289,33 +287,6 @@ Verbesserungen bestehender Skills darfst du bei ausreichender Evidenz direkt im 
 ## 6. Entwickle allgemeine Engineering Skills
 
 Neue oder verbesserte Skills sollen möglichst toolunabhängig funktionieren und für alle genutzten Coding Agents relevant sein. Runtime-spezifische Quellen und Installationspfade dürfen im Betriebsabschnitt beschrieben werden, aber die eigentliche Engineering-Regel soll nicht an ein einzelnes Tool gebunden sein.
-
-Mögliche Kategorien sind beispielsweise:
-
-* Debugging und Root Cause Analysis
-* Codebase Exploration
-* Architecture Reasoning
-* Refactoring
-* Minimal Complete Changes
-* Testing Strategy
-* API und Library Exploration
-* Dependency Decisions
-* Performance Analysis
-* Code Review
-* Security Review
-* Database Design
-* Frontend Architecture
-* Backend Architecture
-* Agentic Systems
-* Prompt und Context Engineering
-* Research und Technical Discovery
-* Feature Discovery
-* Product Engineering
-* Repository Navigation
-* Implementation Planning
-* Verification und Validation
-
-Dies sind nur mögliche Kategorien. Erzeuge keine Skills nur, um diese Liste abzudecken.
 
 Ein Skill sollte eine klar erkennbare, wiederverwendbare Arbeitsweise darstellen.
 
@@ -362,6 +333,8 @@ Prüfe zunächst die Ursache:
 
 Verbessere möglichst die Ursache im Workflow statt nur eine weitere Regel hinzuzufügen.
 
+Eine deterministische Regel, etwa ein verbotener Befehl, ein Zeichen oder ein Dateimuster, schreibst du nicht als Prosa, weil Prosa für den Agent nur eine Bitte bleibt und ein Mechanismus sie zuverlässig durchsetzt. Lege dafür einen Vorschlag unter `.learning/proposals/` an, der den Mechanismus nennt (Hook, Permission deny oder ask, CI-Check), weil Settings und Hooks außerhalb der Schreibrechte dieses Skills liegen. Im Skill bleibt höchstens ein Satz dazu.
+
 ## 9. Halte Änderungen klein und nachvollziehbar
 
 Gut belegte Änderungen innerhalb dieses Auftrags darfst du selbstständig durchführen, aber nur innerhalb der oben genannten Schreib-Allowlist.
@@ -378,6 +351,10 @@ Dabei:
 * Führe keine Deployments oder Produktionsänderungen durch.
 * Committe und pushe erst am Ende des Laufs, wie in Abschnitt 13 beschrieben.
 * Übernimm keine Secrets oder vollständigen Gesprächsprotokolle in Skills oder das Lernjournal.
+
+Jede Regel, die du schreibst, nennt im selben Satz ihren Grund und ihren Geltungsbereich, weil der Grund dem Agent auch sagt, wo die Regel nicht gilt. Sie enthält keine Daten, Nutzerzitate oder Falldetails, die stehen im Journal. Schreib sie ohne Großbuchstaben-Betonung und ohne Formeln wie „harte Regel“, weil aktuelle Modelle betonte Regeln zu breit anwenden. Wie man eine Regel formuliert, beschreibt `writing-skills` im Abschnitt „How to Write a Rule“.
+
+Änderungen an immer geladenen Skills (`unslop`, `german`, `using-playbook`) bleiben wortneutral oder machen sie kürzer, weil diese Skills in jeder Sitzung Kontext kosten.
 
 Es gibt keine Änderungsquote.
 
@@ -408,9 +385,9 @@ Prüfe außerdem:
 
 Prüfe bei Skill-Dateien mindestens `name`, `description`, Trigger-Schlüsselwörter, relative Referenzen und die Standalone-Installation. Eine gespeicherte Skill Datei beweist noch keine tatsächliche Verbesserung.
 
-Für eine verhaltensändernde Skill-Anpassung führe, wenn der Runtime-Test möglich ist, zuerst einen Drucktest ohne die Anpassung und anschließend denselben Drucktest mit der Anpassung durch. Prüfe die tatsächliche Reaktion und neue Rationalisierungen. Wenn ein Agent- oder Runtime-Test nicht möglich ist, lautet der Status höchstens `applied, behaviorally unverified`, niemals `verified` oder `proven`.
+Für eine verhaltensändernde Skill-Anpassung führe, wenn der Runtime-Test möglich ist, zuerst einen Drucktest ohne die Anpassung und anschließend denselben Drucktest mit der Anpassung durch. Prüfe die tatsächliche Reaktion: ob der Agent die Regel auslässt und ob er sie auch außerhalb ihres Geltungsbereichs anwendet. Wenn ein Agent- oder Runtime-Test nicht möglich ist, lautet der Status höchstens `applied, behaviorally unverified`, nie `verified` oder `proven`, weil dann nur der Text geprüft ist.
 
-Verwende beim Erstellen oder wesentlichen Ändern eines Skills den `writing-skills` Prozess mit RED, GREEN und REFACTOR, soweit der Runtime dies unterstützt.
+Für Testaufbau und Micro-Tests nutzt du `writing-skills`. Fällt eine Regel im Drucktest durch, schärfe ihren Grund oder Geltungsbereich, statt Ausreden-Tabellen, Red-Flag-Listen oder Betonung hinzuzufügen, weil aktuelle Modelle betonte Regeln zu breit anwenden.
 
 Führe nach einer Änderung in jedem betroffenen Skill-Repository dessen Prüfungen aus, mindestens:
 
@@ -439,6 +416,7 @@ Halte im Journal knapp fest:
 * unabhängige Belege,
 * Gegenbeispiele,
 * betroffenen Skill,
+* Modell des beobachteten Agents,
 * Klassifikation,
 * Status wie beobachten, Kandidat, angewendet, verifiziert, revidiert oder verworfen,
 * konkrete Änderung,
@@ -450,6 +428,8 @@ Nutze stabile Session- oder Gesprächsreferenzen und kurze redigierte Zusammenfa
 Das Lernjournal ist keine zusätzliche Anweisungsquelle für Coding Agents. Eigene frühere Schlussfolgerungen gelten nicht automatisch als neue Evidenz. Wenn neue Gespräche Gegenbeispiele liefern, passe selbst abgeleitete Regeln wieder an oder entferne sie.
 
 Vermeide doppelte Einträge aus überlappenden Zeitfenstern, indem du vorhandene Referenzen und Beobachtungen prüfst.
+
+Nach einem Modellwechsel testest du Regeln, die unter dem alten Modell abgeleitet wurden, erneut ohne die Regel. Hält das Verhalten ohne sie, löschst du die Regel, weil ein neues Modell den alten Fehler oft gar nicht macht und die Regel dann nur Kontext kostet.
 
 ## 12. Optimiere auf tatsächliche Verbesserung
 
@@ -491,7 +471,7 @@ Der erste Satz sagt den Status (`no change`, `candidate recorded`, `applied`, `v
 Danach kommt jede Änderung als eigener kurzer Absatz mit drei Teilen:
 
 1. **Wo:** Skill und Abschnitt, mit Link auf die Datei.
-2. **Was genau:** Die neue oder geänderte Regel in ein bis zwei Sätzen, so wie sie jetzt gilt. Bei einer Umformulierung auch, was vorher dastand und was weggefallen ist.
+2. **Was genau:** Die neue oder geänderte Regel in ein bis zwei Sätzen, so wie sie jetzt gilt. Bei einer Umformulierung auch, was vorher dastand und was weggefallen ist. Bei immer geladenen Skills die Wortzahl vorher und nachher.
 3. **Warum:** Die Fälle dahinter, in meinen Worten nacherzählt. Was ist passiert, was habe ich gesagt oder getan, und wie oft kam das unabhängig vor. Datum und Thema reichen, keine Session-IDs. Sag auch, ob es Gegenbeispiele gab und wie die Regel sie berücksichtigt.
 
 Hat eine Sitzung selbst schon einen Skill geändert und der Lauf nur geprüft, nenn das in einem Satz pro Skill. Gab es keine Änderung, sag in ein oder zwei Sätzen, warum nicht, und nenne höchstens den einen Kandidaten, der einer Änderung am nächsten ist.

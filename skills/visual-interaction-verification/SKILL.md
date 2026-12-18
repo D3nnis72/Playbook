@@ -16,7 +16,7 @@ Use this skill for:
 * CSS, layout, z-index, SVG, mask, transition, reveal, scroll, or motion changes.
 * Reports that something pops in, remains visible, appears too early, is clipped, or works locally but not after deployment.
 * Shared UI changes where a component can render through several routes, locales, breakpoints, or build targets.
-* Handing a UI change over for the user to look at, such as a local dev link, a staging or production page, a dashboard tab, or an artifact. Open that exact link yourself first, in the state the user will land in (default filters, real login, real data), before you say "take a look" or roll it out.
+* Handing a UI change over for the user to look at, such as a local dev link, a staging or production page, a dashboard tab, or an artifact (step 6).
 
 Do not add frame-by-frame verification for a static copy or token change that cannot affect layout, state, timing, or rendering.
 
@@ -33,17 +33,12 @@ Include positive and negative assertions. State what must appear, what must stay
 ## Verify observable states
 
 1. Run focused tests and inspect the actual render path before changing timing or styles.
-2. In a real browser, capture the initial state, each critical transition, and the final state. Use a meaningful DOM or state condition when possible. Do not replace a missing state check with one arbitrary sleep.
-3. Check representative desktop and mobile viewports, relevant breakpoints, repeated entry, reload, and reduced-motion behavior. Look for clipping, overflow, stacking, stale text, disabled controls, and unexpected elements.
+2. In a real browser, capture the initial state, each critical transition, and the final state, because a correct final screenshot hides a broken sequence and a component test proves markup, not pixels or timing. Use a meaningful DOM or state condition when possible. Do not replace a missing state check with one arbitrary sleep.
+3. Check representative desktop and mobile viewports (a desktop pass can hide a mobile regression), relevant breakpoints, repeated entry, reload, and reduced-motion behavior. Look for clipping, overflow, stacking, stale text, disabled controls, and unexpected elements.
 4. When local and deployed behavior differ, compare the deployed commit, rendered HTML, loaded CSS and JavaScript assets, cache state, console output, and built artifact before changing component code.
 5. Record any browser, device, network, or deployment boundary that could not be tested. Do not claim visual correctness beyond that boundary.
-6. Check the surface the user will actually open, not only your own. If you started a second server, wrote into another run or folder, or changed a file the user's open instance does not read, their screen still shows the old state. When you report a result, name the exact place and version to look at (URL and port, run name, file path, frame link) and confirm it shows up there. When the user is to check the change themselves, hand over the direct link, the filters or settings they must choose to reach the changed state, and an inspected screenshot of that state, so they compare the same view instead of the default one. When the user says "still", "not there", or "why is this locked", first find out which run or instance they are looking at.
+6. Check the surface the user will actually open, not only your own. If you started a second server, wrote into another run or folder, or changed a file the user's open instance does not read, their screen still shows the old state. Before you say "take a look" or roll it out, open that exact link yourself in the state the user will land in (default filters, real login, real data). When you report a result, name the exact place and version to look at (URL and port, run name, file path, frame link) and confirm it shows up there. When the user is to check the change themselves, hand over the direct link, the filters or settings they must choose to reach the changed state, and an inspected screenshot of that state, so they compare the same view instead of the default one. When the user reports that something is still wrong or missing, first find out which run or instance they are looking at.
 
-## Common mistakes
+## Before you call it done
 
-* A correct final screenshot hides a broken sequence. Capture at least one intermediate state for every ordered interaction.
-* A component test proves markup, not pixels or timing. Pair it with browser evidence when the requirement is visual.
-* A desktop pass can hide a mobile regression. Recheck every changed responsive branch.
-* A local pass does not prove deployment parity. Inspect the served asset graph before blaming the source component.
-
-**REQUIRED BACKGROUND:** Follow "Before You Say Done" in `using-playbook` before claiming the change is complete. When the observed visual result contradicts the intended contract, find the cause in the render path (step 1 and 4 above) before changing timing or styles.
+Follow "Before You Say Done" in `using-playbook` before claiming the change is complete. When the observed visual result contradicts the intended contract, find the cause in the render path (steps 1 and 4) before changing timing or styles.

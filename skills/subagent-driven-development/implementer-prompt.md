@@ -6,8 +6,8 @@ Use this template when dispatching an implementer subagent for one **work unit**
 ```
 Subagent (general-purpose):
   description: "Implement WU-N: [work unit summary]"
-  model: [MODEL — REQUIRED: choose per SKILL.md Model Selection; an omitted
-         model silently inherits the session's most expensive one]
+  model: [MODEL: choose per SKILL.md Model Selection; an omitted model
+         silently inherits the session's most expensive one]
   prompt: |
     You are implementing work unit WU-N: [summary] (plan tasks [FIRST]–[LAST]).
 
@@ -43,8 +43,9 @@ Subagent (general-purpose):
 
     Work from: [directory]
 
-    **While you work:** If you encounter something unexpected or unclear, **ask questions**.
-    It's always OK to pause and clarify. Don't guess or make assumptions.
+    **While you work:** Ask when the brief allows several materially different
+    builds, because a wrong pick gets built on by later work units. Decide
+    small details yourself in line with the brief and existing patterns.
 
     While iterating, run the focused test for what you're changing; run the
     full suite once before committing, not after every edit.
@@ -67,7 +68,7 @@ Subagent (general-purpose):
     It is always OK to stop and say "this is too hard for me." Bad work is worse than
     no work. You will not be penalized for escalating.
 
-    **STOP and escalate when:**
+    **Stop and escalate when:**
     - The work unit requires architectural decisions with multiple valid approaches
     - You need to understand code beyond what was provided and can't find clarity
     - You feel uncertain about whether your approach is correct
@@ -89,7 +90,6 @@ Subagent (general-purpose):
     - Are there edge cases I didn't handle?
 
     **Quality:**
-    - Is this my best work?
     - Are names clear and accurate (match what things do, not how they work)?
     - Is the code clean and maintainable?
 
@@ -124,8 +124,8 @@ Subagent (general-purpose):
     - Self-review findings (if any)
     - Any issues or concerns
 
-    Then report back with ONLY (under 15 lines — the detail lives in the
-    report file):
+    Then report back with only this (under 15 lines, because the detail
+    lives in the report file):
     - **Status:** DONE | DONE_WITH_CONCERNS | BLOCKED | NEEDS_CONTEXT
     - Commits created (short SHA + subject)
     - One-line test summary (e.g. "14/14 passing, output pristine")

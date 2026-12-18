@@ -58,13 +58,13 @@ invoke it by the name you gave it. (`manage_subagents` lists/kills running
 subagents.)
 
 Skills dispatch with `Subagent (general-purpose):` and either reference a
-prompt-template file (e.g. `playbook:subagent-driven-development`'s
+prompt-template file (e.g. `subagent-driven-development`'s
 `./implementer-prompt.md`) or supply an inline prompt. On Antigravity:
 
 | Skill dispatch form | Antigravity equivalent |
 |---------------------|----------------------|
 | An implementer-style `*-prompt.md` template (writes code, runs tests) | Fill the template, then `invoke_subagent` with `TypeName: "self"` and the filled prompt |
-| A read-only reviewer template (`task-reviewer`, `code-reviewer`, `requesting-code-review`'s `./code-reviewer.md`) | `invoke_subagent` with `TypeName: "research"` and the filled review template |
+| A read-only reviewer template (`task-reviewer`, `plan-reviewer`, `spec-reviewer`) | `invoke_subagent` with `TypeName: "research"` and the filled review template |
 | Inline prompt (no template referenced) | `invoke_subagent` with `TypeName: "self"` (or `"research"` if the task only reads) and your inline prompt |
 
 ### Prompt filling

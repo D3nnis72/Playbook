@@ -1,12 +1,12 @@
 # Documentation Work Unit Template
 
-Copy this into every **Full** plan as its final task — it is the plan's mandatory documentation work unit. Lite plans use the compressed version at the bottom of this file as steps inside their closing task, not as a work unit of their own.
+Copy this into every **Full** plan as its final task; writing-plans requires it as the plan's documentation work unit. Lite plans use the compressed version at the bottom of this file as steps inside their closing task, not as a work unit of their own.
 
 **Why it lives at the end and not in the spec:** canonical docs explain current truth. At spec time the code does not exist, so any list of docs to update is a guess that goes stale the moment a plan task changes. At the end of implementation the diff is real.
 
-**Three skills, three jobs.** playbook:docdriven-audit finds what became false
+**Two skills, three jobs.** docdriven-audit finds what became false
 (change-scoped mode) and which in-scope docs need splitting (maintainability
-pass). playbook:docdriven governs how docs get written and split. This work unit
+pass). docdriven governs how docs get written and split. This work unit
 calls both — it does not carry its own discovery procedure.
 
 Fill in `<feature>` and the domain IDs from the spec's Scope section.
@@ -15,8 +15,8 @@ Fill in `<feature>` and the domain IDs from the spec's Scope section.
 ### Task N: Documentation update
 
 **Skills:**
-- playbook:docdriven-audit — change-scoped mode + maintainability pass
-- playbook:docdriven — read-before-change, split oversized knowledge docs,
+- docdriven-audit — change-scoped mode + maintainability pass
+- docdriven — read-before-change, split oversized knowledge docs,
   one canonical explanation per concept, link instead of copying, never copy type
   or schema definitions into docs
 
@@ -35,7 +35,7 @@ implemented in this plan falls outside the range.
 
 - [ ] **Step 2: Run the change-scoped doc audit**
 
-Use playbook:docdriven-audit in **change-scoped mode** over
+Use docdriven-audit in **change-scoped mode** over
 `<PLAN_BASE_COMMIT>..HEAD`. It returns the changed subjects, the docs that became
 false with an action each, route shard changes needed, duplication findings, and
 any divergence from the spec.
@@ -68,7 +68,7 @@ the split plan from `docs/tmp/splits/`. Do this before other doc updates.
 
 - [ ] **Step 4b: Apply the change-scoped audit findings**
 
-Per playbook:docdriven, and per the action the audit assigned each row:
+Per docdriven, and per the action the audit assigned each row:
 **Update** the docs that became false, **Verify** the ones it flagged, **Promote**
 tmp content that is now durable truth, and resolve **duplication** findings by
 linking to the owning doc instead of restating it.
@@ -89,23 +89,17 @@ spec divergence.
 
 - [ ] **Step 7: Report completion evidence**
 
-Per playbook:docdriven: docs read, routes used, code changed, docs updated,
+Per docdriven: docs read, routes used, code changed, docs updated,
 validation run, gaps recorded.
 
-- [ ] **Step 8: Clean up playbook leftovers**
+- [ ] **Step 8: Close out playbook leftovers**
 
-`docs/playbook/**` is temporary. Knowledge docs own shipped truth. Specs and
-canvases may only hold remaining work — strip shipped content, do not
-annotate it as history. After durable knowledge is updated via docdriven:
-
-| If | Then |
-|----|------|
-| This plan | **Delete.** It is finished. |
-| Spec — every unit shipped, and no *open* spec still Depends on that file | **Delete.** |
-| Spec — some units or later slices still open | **Strip** shipped units from Target, Approach, Verification, and Not now. Remaining work only. |
-| Canvas — a step this plan finished | Close it by its exit. **Built:** rules to the owner, delete the step file (`NN_<step>.md`, or the slice on a single canvas), one line in `00_overview.md` linking the owner. **Deferred:** decision, reason, and draft as a `type: decision` doc at the owner (`status: deferred`, `revisitWhen`), delete the file, one line linking it. **Dropped:** delete the file, one sentence why in `00_overview.md`. Keep remaining `NN_` numbers unchanged. |
-| Canvas — no step left open | **Delete** (including the `<topic>/` folder). |
-| Unclear Depends-on, ownership, or whether a slice is done | **Ask.** Do not leave a finished design sitting next to `docs/knowledge/`. |
+Follow Closing out in the brainstorming skill's `references/canvas.md`: delete
+this plan; delete the spec, or strip its shipped units when later slices or an
+open spec still depend on it; close each canvas step this plan finished by its
+exit (built, deferred, dropped), renumber the remaining steps and fix their
+links; delete the canvas when no step is open. Ask when Depends-on or
+ownership is unclear.
 
 - [ ] **Step 9: Commit**
 
@@ -122,20 +116,16 @@ git commit -m "docs: update <feature> documentation"
 Same job, no dispatch and no checkpoint. These are steps in the Lite plan's closing task:
 
 ````markdown
-- [ ] Run playbook:docdriven-audit in change-scoped mode over `<PLAN_BASE_COMMIT>..HEAD`
+- [ ] Run docdriven-audit in change-scoped mode over `<PLAN_BASE_COMMIT>..HEAD`
 - [ ] Run maintainability pass (`docs:audit`) on in-scope docs; review
       `split-review-required` docs; write split plans for `split-required` docs;
       execute splits before other updates
-- [ ] Read each doc the audit flagged, then apply its actions per playbook:docdriven —
+- [ ] Read each doc the audit flagged, then apply its actions per docdriven —
       update what became false, link rather than restate, append gap rows to
       `docs/agent/gaps.md`
-- [ ] Delete leftover playbook files when documentation is clearly done: delete
-      this plan; delete or strip the spec; close each finished canvas step by
-      its exit (built → owner, deferred → `decision` doc at the owner, dropped →
-      one sentence in the overview) and delete the canvas when no step is open.
-      Knowledge docs own shipped truth; specs and canvases may only hold remaining work.
-      Ask only if Depends-on / unfinished canvas slices make ownership unclear.
-      Do not add an implemented history.
+- [ ] Close out playbook leftovers (Closing out in the brainstorming skill's
+      `references/canvas.md`): delete this plan, delete the spec or strip its
+      shipped units, close each finished canvas step by its exit
 - [ ] Commit
 ````
 

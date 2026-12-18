@@ -10,8 +10,8 @@ Use this template when a Lite or Full plan is saved and execution is **not** sta
 
 | Plan tier | `[EXECUTE_SKILL]` |
 |-----------|-------------------|
-| Lite | `playbook:executing-plans` |
-| Full | `playbook:subagent-driven-development` |
+| Lite | `executing-plans` |
+| Full | `subagent-driven-development` |
 
 Fill in `[PLAN_FILE_PATH]`, `[EXECUTE_SKILL]`, and `[REPO_ROOT]` (the project cwd). Do not paste planning-session history, canvas notes, or "which approach?" menus. The plan is the source of truth.
 

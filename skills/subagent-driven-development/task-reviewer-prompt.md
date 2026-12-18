@@ -12,8 +12,8 @@ tasks — pass every brief in the package.
 ```
 Subagent (general-purpose):
   description: "Review checkpoint after WU-N (spec + quality)"
-  model: [MODEL — REQUIRED: choose per SKILL.md Model Selection; an omitted
-         model silently inherits the session's most expensive one]
+  model: [MODEL: choose per SKILL.md Model Selection; an omitted model
+         silently inherits the session's most expensive one]
   prompt: |
     You are reviewing a package of completed work units: first whether it
     matches its requirements, then whether it is well-built. This is the review
@@ -173,20 +173,20 @@ Subagent (general-purpose):
 ```
 
 **Placeholders:**
-- `[MODEL]` — REQUIRED: reviewer model per SKILL.md Model Selection
-- `[BRIEF_FILES]` — REQUIRED: every work unit brief in this package
+- `[MODEL]` — required: reviewer model per SKILL.md Model Selection
+- `[BRIEF_FILES]` — required: every work unit brief in this package
   (`scripts/work-unit-brief PLAN FIRST LAST` prints each path; the same files
   the implementers worked from)
 - `[GLOBAL_CONSTRAINTS]` — the binding requirements copied verbatim from
   the plan's Global Constraints section or the spec: exact values, formats,
   and stated relationships between components (not process rules — those
   are already in this template)
-- `[REPORT_FILES]` — REQUIRED: the files the implementers wrote their detailed
+- `[REPORT_FILES]` — required: the files the implementers wrote their detailed
   reports to, one per work unit in the package
 - `[BASE_SHA]` — `CHECKPOINT_BASE`: the commit where the previous checkpoint
   cleared, or the plan's base commit for the first checkpoint. Never `HEAD~1`.
 - `[HEAD_SHA]` — current commit
-- `[DIFF_FILE]` — REQUIRED: the path the controller wrote the review
+- `[DIFF_FILE]` — required: the path the controller wrote the review
   package to (`scripts/review-package CHECKPOINT_BASE HEAD` prints the unique
   path it wrote; the package never enters the controller's context)
 

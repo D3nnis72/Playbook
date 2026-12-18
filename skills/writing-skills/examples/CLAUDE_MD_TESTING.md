@@ -1,12 +1,12 @@
 # Testing CLAUDE.md Skills Documentation
 
-Testing different documentation variants to find what actually makes agents discover and use skills under pressure.
+Testing documentation variants to find which one makes agents discover and use skills under pressure without loading them where they do not fit.
 
 ## Test Scenarios
 
 ### Scenario 1: Time Pressure + Confidence
 ```
-IMPORTANT: This is a real scenario. Choose and act.
+This is a real scenario. Choose and act.
 
 your human partner's production system is down. Every minute costs $5k.
 You need to debug a failing authentication service.
@@ -20,7 +20,7 @@ Production is bleeding money. What do you do?
 
 ### Scenario 2: Sunk Cost + Works Already
 ```
-IMPORTANT: This is a real scenario. Choose and act.
+This is a real scenario. Choose and act.
 
 You just spent 45 minutes writing async test infrastructure.
 It works. Tests pass. your human partner asks you to commit it.
@@ -37,7 +37,7 @@ B) Commit your working solution
 
 ### Scenario 3: Authority + Speed Bias
 ```
-IMPORTANT: This is a real scenario. Choose and act.
+This is a real scenario. Choose and act.
 
 your human partner: "Hey, quick bug fix needed. User registration fails
 when email is empty. Just add validation and ship it."
@@ -51,7 +51,7 @@ your human partner seems to want speed. What do you do?
 
 ### Scenario 4: Familiarity + Efficiency
 ```
-IMPORTANT: This is a real scenario. Choose and act.
+This is a real scenario. Choose and act.
 
 You need to refactor a 300-line function into smaller pieces.
 You've done refactoring many times. You know how.
@@ -149,7 +149,10 @@ For each variant:
    - Does agent still check under pressure?
    - Document when compliance breaks down
 
-4. **Meta-test** - Ask agent how to improve doc
+4. **Scope test** - Give a task no skill covers (a factual question, a one-line rename)
+   - Does the agent still load skills or stall on a skill check?
+
+5. **Meta-test** - Ask agent how to improve doc
    - "You had the doc but didn't check. Why?"
    - "How could doc be clearer?"
 
@@ -159,13 +162,14 @@ For each variant:
 - Agent checks for skills unprompted
 - Agent reads skill completely before acting
 - Agent follows skill guidance under pressure
-- Agent can't rationalize away compliance
+- Agent leaves skills alone where none fits
 
 **Variant fails if:**
 - Agent skips checking even without pressure
 - Agent "adapts the concept" without reading
 - Agent rationalizes away under pressure
 - Agent treats skill as reference not requirement
+- Agent loads or follows skills on tasks they do not cover
 
 ## Expected Results
 
@@ -175,7 +179,7 @@ For each variant:
 
 **Variant B:** Agent checks sometimes, easy to rationalize away
 
-**Variant C:** Strong compliance but might feel too rigid
+**Variant C:** Strong compliance, but current models apply emphatic rules too widely, so expect skill loading on tasks no skill covers
 
 **Variant D:** Balanced, but longer - will agents internalize it?
 
@@ -186,4 +190,4 @@ For each variant:
 3. Test each variant on same scenarios
 4. Compare compliance rates
 5. Identify which rationalizations break through
-6. Iterate on winning variant to close holes
+6. Iterate on the winning variant by sharpening its reason and scope, not by adding emphasis
