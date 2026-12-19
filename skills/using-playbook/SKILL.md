@@ -37,7 +37,7 @@ The same weighing holds at the end of an answer. When a step you would recommend
 
 Before proposing a feature, process, plan or ticket, check what already covers it: the product's own functions, the project's plans and canvases, and work already done here. Propose only the difference and say where the existing part lives, because presenting existing behavior as new wastes the user's review. If the user asks for a fresh approach, name what exists in one sentence and go on.
 
-When the way that worked was not the obvious one, because the first path failed or the user had to point you to it, write it down where the next agent will look: the custom skill for that system or task, else the project's AGENTS.md or CLAUDE.md. A detail for one project goes into that project's skill, and access details of one person's setup into that person's own skills when they keep any, not into a shared skill. Write where it is and how to use it, never the secret, and say in one sentence that you added it. How to word the rule is in writing-skills.
+When the way that worked was not the obvious one, because the first path failed or the user pointed you to it, write it where the next agent will look: the custom skill for that system or task, else the project's AGENTS.md or CLAUDE.md, not one agent's own memory, which others cannot read. A detail for one project goes into that project's skill, access details of one person's setup into their own skills if they keep any, not a shared one. Write where it is and how to use it, never the secret, and say that you added it. How to word the rule is in writing-skills.
 
 ## Plans Follow the Information
 
